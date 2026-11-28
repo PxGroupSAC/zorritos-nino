@@ -27,12 +27,14 @@ EVENTOS=[('1957‑58','enero de 1958','marzo',292),('1965‑66','octubre de 1965
          ('1982‑83','enero de 1983','marzo',606),('1986‑87','enero de 1987','marzo',274),('1991‑92','enero de 1992','marzo',600),
          ('1997‑98','noviembre de 1997','febrero',674),('2015‑16','noviembre de 2015','febrero',224),
          ('2016‑17','no hubo: fue un Niño solo costero','marzo',477),('2023‑24','diciembre de 2023','febrero',127)]
-MUNDO=[('Kiritimati, Pacífico central','Diciembre o enero en 1982‑83, 1997‑98 y 2015‑16','Allí el mar pasa de 28 °C todo el año: llueve cuando llega el exceso.'),
-       ('Zorritos, Tumbes','Febrero o marzo en los 10 Niños','El mar normal es frío: hay que esperar a que el agua se caliente de verdad.'),
-       ('Piura','Marzo en 5 de 10; enero o febrero en 4','Igual que Tumbes, algo más irregular.'),
-       ('Guayaquil, Ecuador','Febrero o marzo en 7 de 10','Coincide con su temporada de lluvias.'),
-       ('Galápagos','Entre enero y abril en 8 de 10','Mar frío en diciembre; llueve cuando se calienta.'),
-       ('Los Ángeles, California','Entre enero y marzo en 9 de 10','Las tormentas de invierno llegan uno a tres meses después del máximo.')]
+# Estación de Tumbes (aeropuerto, a unos 35 km de Zorritos), NOAA GHCN-Monthly v4, PEM00084370: lluvia de diciembre a mayo (mm)
+ESTACION=[('1982‑83',[370,354,345,515,515,889]),('1997‑98',[617,457,836,330,372,184])]
+MUNDO=[('Tumbes, estación del aeropuerto','Febrero en 1998; mayo en 1983','Diciembre ya había dejado 617 y 370 mm.'),
+       ('Piura','Enero en 1998; marzo y abril en 1983','Mismo mecanismo, con un calendario más irregular.'),
+       ('Guayaquil, Ecuador','Abril en 1998; marzo en 1983','Llovió fuerte de diciembre a mayo.'),
+       ('Galápagos, San Cristóbal','Abril en 1998; junio en 1983','Llovió desde diciembre, mientras el mar siguió caliente.'),
+       ('California','Fines del invierno, de enero a marzo','El efecto crece aunque El Niño ya esté bajando.'),
+       ('Kiritimati, Pacífico central','Durante todo el evento','Allí el mar pasa de 28 °C todo el año.')]
 
 def fetch(url):
     try:
@@ -160,13 +162,14 @@ if c27:
     k=(c27[0].month-9)%12; adel=(i98-k) if i98 is not None else None
     h3b=f'Este año el mar llegó a 27 °C en {mes27(k)}'+(f', {["","un mes","dos meses","tres meses","cuatro meses"][adel]} antes que en 1997‑98' if adel and 0<adel<5 else '')
     p2=(f'El mar frente a Tumbes está a {dec(lastw[1])} °C (semana del {fd(lastw[0])}). En 1997‑98 llegó a 27 °C recién en {mes27(i98)}, y en 1982‑83, en {mes27(i83)}. '
-        'Por eso las lluvias fuertes se adelantaron, y por eso diciembre y enero ya serán meses muy lluviosos. El pico sigue esperándose en febrero y marzo, cuando el agua esté más caliente.')
+        'Por eso las lluvias fuertes se adelantaron, y diciembre y enero ya serán meses muy lluviosos. Lo más probable es que el máximo llegue entre febrero y abril, cuando el agua esté más caliente. En un Niño largo puede alargarse hasta mayo, como en 1983.')
 else:
     h3b='Este año: cuánto falta para que el mar llegue a 27 °C'
     p2=f'El mar frente a Tumbes está a {dec(lastw[1])} °C (semana del {fd(lastw[0])}). En 1997‑98 llegó a 27 °C en {mes27(i98)}, y en 1982‑83, en {mes27(i83)}.'
+tb0=''.join('<tr><td>'+e+'</td>'+''.join(f'<td class="num">{"<b>" if v==max(vals) else ""}{n0(v)}{"</b>" if v==max(vals) else ""}</td>' for v in vals)+'</tr>' for e,vals in ESTACION)
 tb1=''.join(f'<tr><td>{e}</td><td>{p}</td><td>{m}</td><td class="num">{n0(mm)}</td></tr>' for e,p,m,mm in EVENTOS)
 tb2=''.join(f'<tr><td>{l}</td><td>{m}</td><td>{q}</td></tr>' for l,m,q in MUNDO)
-body=f'''<p style="max-width:75ch"><b>Las dos fechas son ciertas, pero miden cosas distintas.</b> Diciembre es el mes en que el océano se sale más de lo normal: ese es el "pico de El Niño" del que hablan las noticias. Las lluvias en Zorritos dependen de la temperatura real del agua, y esa sigue subiendo hasta marzo porque es verano.</p>
+body=f'''<p style="max-width:75ch"><b>Las dos fechas son ciertas, pero miden cosas distintas.</b> Diciembre es cuando el Pacífico central se sale más de lo normal: ese es el "pico de El Niño" del que hablan las noticias. Las lluvias en Zorritos dependen de la temperatura real del agua frente a la costa, y esa sigue subiendo hasta marzo porque es verano.</p>
 <h3 style="margin-top:14px">1997‑98: el exceso tocó techo en {mes27(ia)}; la lluvia, en {mes27(ir)}</h3>
 <figure>
 <div class="seg-wrap">{svg1}</div>
@@ -174,6 +177,10 @@ body=f'''<p style="max-width:75ch"><b>Las dos fechas son ciertas, pero miden cos
 </figure>
 <h3 style="margin-top:18px">La regla: cuanto más caliente el agua, más llueve</h3>
 <div class="chart" style="max-width:640px"><p class="note" style="margin:0">Mediana de lluvia mensual en Zorritos según la temperatura real del mar, 1982–2026.</p><div class="bars">{esc}</div></div>
+<p class="note" style="max-width:75ch;margin-top:6px">Los estudios del Instituto Geofísico del Perú llegan a lo mismo: cuenta la temperatura real del agua, no el exceso, y bastan unos 26 °C frente a la costa para que llueva mucho (Woodman y Takahashi, 2014; Takahashi, 2004).</p>
+<h3 style="margin-top:18px">Lo que midió la estación de Tumbes en los dos Niños extraordinarios</h3>
+<div class="tablewrap"><table style="min-width:560px"><thead><tr><th>Temporada</th><th class="num">Dic</th><th class="num">Ene</th><th class="num">Feb</th><th class="num">Mar</th><th class="num">Abr</th><th class="num">May</th></tr></thead><tbody>{tb0}</tbody></table></div>
+<p style="max-width:75ch;margin-top:8px">Milímetros de lluvia por mes. En los dos casos diciembre ya fue muy lluvioso, y el máximo llegó después: en febrero de 1998 y en mayo de 1983. SENAMHI espera esta temporada los mayores acumulados entre enero y marzo.</p>
 <h3 style="margin-top:18px">{h3b}</h3>
 <figure>
 <div class="seg-wrap">{svg2}</div>
@@ -182,9 +189,9 @@ body=f'''<p style="max-width:75ch"><b>Las dos fechas son ciertas, pero miden cos
 <p style="max-width:75ch;margin-top:10px">{p2}</p>
 <details style="margin-top:12px"><summary style="cursor:pointer;color:var(--accent)">Ver los diez Niños desde 1957 y otros lugares del mundo</summary>
 <div class="tablewrap" style="margin-top:10px"><table style="min-width:640px"><thead><tr><th>Niño</th><th>Máximo del exceso en el Pacífico central</th><th>Mes más lluvioso en Zorritos</th><th class="num">Lluvia de ese mes (mm)</th></tr></thead><tbody>{tb1}</tbody></table></div>
-<p class="note" style="margin-top:6px">En ocho de los nueve Niños del Pacífico central el máximo del exceso cayó entre noviembre y enero. En Zorritos, el mes más lluvioso fue febrero o marzo en los diez. Exceso: región Niño 3.4, NOAA ERSST v5. Lluvia: ERA5.</p>
-<div class="tablewrap" style="margin-top:12px"><table style="min-width:640px"><thead><tr><th>Lugar</th><th>Mes más lluvioso con El Niño</th><th>Qué manda</th></tr></thead><tbody>{tb2}</tbody></table></div>
-<p class="note" style="margin-top:6px">Lluvia mensual del reanálisis ERA5 en cada lugar, en los diez Niños desde 1957. ERA5 reproduce bien el calendario pero subestima los extremos frente a las estaciones.</p>
+<p class="note" style="margin-top:6px">En ocho de los nueve Niños del Pacífico central el máximo del exceso cayó entre noviembre y enero. Según el reanálisis ERA5, el mes más lluvioso en Zorritos fue febrero o marzo en los diez; la estación de Tumbes coincide en 1992 y 1998, pero en 1983 midió su máximo en mayo. Exceso: región Niño 3.4, NOAA ERSST v5.</p>
+<div class="tablewrap" style="margin-top:12px"><table style="min-width:640px"><thead><tr><th>Lugar</th><th>Cuándo llovió más</th><th>Lectura</th></tr></thead><tbody>{tb2}</tbody></table></div>
+<p class="note" style="margin-top:6px">Estaciones de NOAA GHCN‑Monthly para Tumbes, Piura, Guayaquil y Galápagos en 1982‑83 y 1997‑98; Piura 1983, según León (IGP, 2015); California, según Jong y otros (2016). En Tumbes, abril de 1983 repite el valor de marzo y puede ser un dato rellenado.</p>
 </details>'''
 
 # ---------- sello y escritura

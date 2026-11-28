@@ -104,10 +104,10 @@ legend=('<div class="legend"><span><i class="sw" style="background:#c1272d"></i>
 # Revisado el 28 nov 2026: el mar llegó a 27 °C en noviembre, dos meses antes que en 1997-98, así que diciembre y enero
 # pasan a nivel extremo; febrero y marzo siguen siendo el pico (mes más lluvioso en los 10 Niños desde 1957).
 PLAN=[('Set','l1','Lluvias aisladas; mar ya extraordinario'),('Oct','l1','Preparación; primeros oleajes'),('Nov','l2','Inicio de las lluvias fuertes'),
-      ('Dic','l4','Mar a temperatura de enero de 1998: lluvias muy fuertes, quebradas y puente Bocapán en riesgo'),
-      ('Ene','l4','Lluvias muy fuertes y crecidas frecuentes'),('Feb','l4','Pico probable: el mes más lluvioso en 4 de 10 Niños'),
-      ('Mar','l4','Pico probable: el mes más lluvioso en 6 de 10 Niños'),('Abr','l4','Sigue muy lluvioso; suelos saturados'),
-      ('May','l3','Final probable; en 1983 siguió con 500 mm'),('Jun','l2','Declive; en 1983 aún llovieron 240 mm')]
+      ('Dic','l4','Lluvias muy fuertes: en 1982 y 1997 Tumbes ya midió 370 y 617 mm'),
+      ('Ene','l4','Lluvias muy fuertes y crecidas frecuentes'),('Feb','l4','Pico probable: máximo de 1998 en Tumbes, con 836 mm'),
+      ('Mar','l4','Pico probable: el mar llega a su mayor temperatura'),('Abr','l4','Sigue muy lluvioso; suelos saturados'),
+      ('May','l3','En 1983 fue el mes más lluvioso en Tumbes; en 1998 ya amainaba'),('Jun','l2','Declive; en 1983 aún llovió')]
 def nivel(mm): return 'l1' if mm<50 else 'l2' if mm<200 else 'l3' if mm<350 else 'l4'
 visto={i:(v,full) for i,v,full in obs}
 strip=[]
