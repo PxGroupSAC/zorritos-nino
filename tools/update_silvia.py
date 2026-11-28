@@ -108,9 +108,12 @@ mj=re.search(r'<script type="application/json" id="silvia-data">(.*?)</script>',
 try: prev=json.loads(mj.group(1)) if mj else {}
 except Exception: prev={}
 hist=[h for h in prev.get('historial',[]) if isinstance(h,dict) and h.get('fecha')]
+# Si la página de SILVIA no respondió, se conserva el último aviso leído (lleva su propia fecha) y no se anota en el historial.
+av_nuevo=av is not None
+if av is None: av=prev.get('aviso')
 fobs,lv,used,ncu=res['obs']
 entry=dict(fecha=fobs,**lv)
-if av: entry['aviso']=f"{av['numero']} {av['nivel']}"
+if av and av_nuevo: entry['aviso']=f"{av['numero']} {av['nivel']}"
 hist=[h for h in hist if h['fecha']!=fobs]+[entry]
 hist.sort(key=lambda h:h['fecha']); hist=hist[-400:]
 data={'fuente':'SENAMHI, SILVIA (servicio WFS de IDESEP, cuencas de nivel 12)','actualizado':datetime.date.today().isoformat(),

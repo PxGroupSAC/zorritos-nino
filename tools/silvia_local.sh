@@ -1,7 +1,7 @@
 #!/bin/bash
 # Actualiza el semáforo SILVIA (SENAMHI) desde esta Mac y lo publica en GitHub Pages.
 # SENAMHI no responde a los servidores de GitHub ni a proxies en la nube, por eso este paso corre aquí,
-# programado con launchd (~/Library/LaunchAgents/com.pxgroup.zorritos-silvia.plist, 14:40 y 20:10 hora local).
+# programado con launchd (~/Library/LaunchAgents/com.pxgroup.zorritos-silvia.plist, 9:30, 14:40 y 20:10 hora local).
 # Registro: .silvia-local.log en la carpeta del repositorio.
 set -u
 REPO="/Users/fla/GIT/Niño"
