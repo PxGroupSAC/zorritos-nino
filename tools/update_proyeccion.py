@@ -55,7 +55,7 @@ g=[f'<svg viewBox="0 0 {W} {H}" width="100%" role="img" aria-labelledby="proy-ti
 def band(i0,i1,col,lab,op):
     x0=X(i0); x1=X(i1); g.append(f'<rect x="{x0:.1f}" y="{T}" width="{x1-x0:.1f}" height="{ph}" fill="{col}" opacity="{op}"/>')
     g.append(f'<text x="{(x0+x1)/2:.1f}" y="{T-8}" text-anchor="middle" fill="var(--fg)" style="font-size:12px;font-weight:600">{lab}</text>')
-band(2.0,3.4,'var(--haz-h)','inicio probable',0.16)
+band(2.0,3.4,'var(--haz-h)','inicio proyectado',0.16)
 band(4.6,6.4,'var(--haz-vh)','pico probable',0.14)
 band(6.6,8.4,'var(--haz-m)','cola larga (1983)',0.18)
 for v in range(0,int(ymax)+1,200):
@@ -100,9 +100,25 @@ legend=('<div class="legend"><span><i class="sw" style="background:#c1272d"></i>
         '<span><i class="sw line" style="background:#1f4e79"></i>1982‑83</span><span><i class="sw line" style="background:#2a9d8f"></i>1997‑98</span>'
         '<span><i class="sw" style="background:#c1272d;opacity:.15"></i>Rango entre los dos Niños extraordinarios</span><span><i class="sw line" style="background:var(--muted)"></i>Normal 1991‑2020</span></div>')
 # ---------- risk strip
-strip=[('Set','l1','Lluvias aisladas récord; mar ya extraordinario'),('Oct','l1','Preparación: limpiar cauces y pontones; oleajes'),('Nov','l2','Inicio probable de lluvias fuertes y primeras quebradas activas'),('Dic','l3','Lluvias intensas; quebradas y puente Bocapán en riesgo'),('Ene','l3','Magnitud extraordinaria (ENFEN); crecidas frecuentes'),('Feb','l4','Pico probable: 600–700 mm/mes en los análogos'),('Mar','l4','Pico probable; máximos de 30 días en 1983 y 1998'),('Abr','l3','Sigue muy lluvioso; suelos saturados'),('May','l2','Cola: 1983 siguió con 500 mm; 1998 bajó'),('Jun','l1','Declive; vigilar mar y rehabilitación')]
+# Calendario de riesgo. Los meses ya observados muestran la lluvia caída; los que faltan, lo esperado.
+# Revisado el 28 nov 2026: el mar llegó a 27 °C en noviembre, dos meses antes que en 1997-98, así que diciembre y enero
+# pasan a nivel extremo; febrero y marzo siguen siendo el pico (mes más lluvioso en los 10 Niños desde 1957).
+PLAN=[('Set','l1','Lluvias aisladas; mar ya extraordinario'),('Oct','l1','Preparación; primeros oleajes'),('Nov','l2','Inicio de las lluvias fuertes'),
+      ('Dic','l4','Mar a temperatura de enero de 1998: lluvias muy fuertes, quebradas y puente Bocapán en riesgo'),
+      ('Ene','l4','Lluvias muy fuertes y crecidas frecuentes'),('Feb','l4','Pico probable: el mes más lluvioso en 4 de 10 Niños'),
+      ('Mar','l4','Pico probable: el mes más lluvioso en 6 de 10 Niños'),('Abr','l4','Sigue muy lluvioso; suelos saturados'),
+      ('May','l3','Final probable; en 1983 siguió con 500 mm'),('Jun','l2','Declive; en 1983 aún llovieron 240 mm')]
+def nivel(mm): return 'l1' if mm<50 else 'l2' if mm<200 else 'l3' if mm<350 else 'l4'
+visto={i:(v,full) for i,v,full in obs}
+strip=[]
+for i,(m,c,txt) in enumerate(PLAN):
+    if i in visto:
+        v,full=visto[i]
+        if full: strip.append((m,nivel(v),f'Llovieron {fmt0(v)} mm'))
+        else: strip.append((m,max(nivel(v),c),f'Van {fmt0(v)} mm al día {last.day}'))
+    else: strip.append((m,c,txt))
 cells=''.join(f'<div class="cell {c}"><b>{m}</b>{t}</div>' for m,c,t in strip)
-striphtml='<div class="strip">'+cells+'</div><div class="legend"><span><i class="sw" style="background:var(--haz-m)"></i>Vigilancia</span><span><i class="sw" style="background:var(--haz-h)"></i>Alto</span><span><i class="sw" style="background:var(--haz-vh)"></i>Muy alto</span><span><i class="sw" style="background:#7a1016"></i>Pico</span></div>'
+striphtml='<div class="strip">'+cells+'</div><div class="legend"><span><i class="sw" style="background:var(--haz-m)"></i>Vigilancia</span><span><i class="sw" style="background:var(--haz-h)"></i>Alto</span><span><i class="sw" style="background:var(--haz-vh)"></i>Muy alto</span><span><i class="sw" style="background:#7a1016"></i>Extremo</span></div>'
 # ---------- hitos table
 def f(d): return d.strftime('%d/%m/%Y') if d else '—'
 tbl=('<div class="tablewrap" style="margin-top:12px"><table style="min-width:640px"><thead><tr><th>Temporada</th><th>Primer día ≥ 25 mm</th><th>Mes más lluvioso</th><th>Peor ventana de 30 días</th><th class="num">Total set–jun (mm)</th></tr></thead><tbody>'
@@ -136,4 +152,5 @@ else:
 block='<!-- PROYECCION:START -->\n'+stamp+'\n'+body+'\n<!-- PROYECCION:END -->'
 open(PAGE,'w',encoding='utf-8').write(s[:a]+block+s[b:])
 print('proyección actualizada; ERA5 hasta',last,'| temporada en curso',[(MESES[i],round(v)) for i,v,_ in obs],'| análogos', ON83, ON98)
+subprocess.run([sys.executable,os.path.join(root,'tools','update_pico.py')],check=False)
 subprocess.run([sys.executable,os.path.join(root,'tools','build_index.py')],check=True)
